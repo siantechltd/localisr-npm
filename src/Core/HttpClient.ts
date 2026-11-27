@@ -37,6 +37,14 @@ export class HttpClient {
     })
   };
 
+  /**
+   * Sends a POST, deliberately, for now.
+   *
+   * Every endpoint this client patches accepts both verbs and runs the same
+   * handler for them, so this is identical in effect - and a real PATCH needs
+   * `Access-Control-Allow-Methods` to name it, which cannot be confirmed from
+   * here. Worth correcting once that is checked against the deployed API.
+   */
   async patch (path: string, params: {}):Promise<AxiosResponse> {
     const url = this.serverUrl + path
 

@@ -1,6 +1,6 @@
 import { AbstractService } from './AbstractService.js'
-import { Entity } from '../Models/Entity'
-import { EntityTranslation } from '../Models/EntityTranslation'
+import { Entity } from '../Models/Entity.js'
+import { EntityTranslation } from '../Models/EntityTranslation.js'
 
 export class EntitiesServices extends AbstractService {
   // will return a batch of 500 keys

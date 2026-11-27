@@ -2,8 +2,8 @@ import {HttpClient} from './Core/HttpClient.js'
 import {GroupsServices} from './Services/GroupsService.js'
 import {ProjectsService} from './Services/ProjectsService.js'
 import {DocumentsService} from './Services/DocumentsService.js'
-import {KeysServices} from "./Services/KeysService.js";
-import { EntitiesServices } from './Services/EntitiesService'
+import { KeysServices } from './Services/KeysService.js'
+import { EntitiesServices } from './Services/EntitiesService.js'
 
 export class LocalisrClient{
 
