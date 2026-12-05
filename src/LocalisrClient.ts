@@ -5,14 +5,19 @@ import {DocumentsService} from './Services/DocumentsService.js'
 import { KeysServices } from './Services/KeysService.js'
 import { EntitiesServices } from './Services/EntitiesService.js'
 import { ObjectsService } from './Services/ObjectsService.js'
+import { StructuresService } from './Services/StructuresService.js'
 
 export class LocalisrClient{
 
     client: HttpClient;
     language: string = 'en'
 
-    constructor(authorizationToken: string, projectToken: string){
-        this.client = new HttpClient(authorizationToken, projectToken)
+    /**
+     * @param serverUrl the API to talk to, for a local or staging instance.
+     *                  Defaults to the hosted one.
+     */
+    constructor(authorizationToken: string, projectToken: string, serverUrl?: string){
+        this.client = new HttpClient(authorizationToken, projectToken, serverUrl)
     }
 
     setLanguage(language: string){
@@ -30,6 +35,10 @@ export class LocalisrClient{
 
     objects(): ObjectsService{
         return new ObjectsService(this.language, this.client)
+    }
+
+    structures(): StructuresService{
+        return new StructuresService(this.language, this.client)
     }
 
     groups(): GroupsServices{

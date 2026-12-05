@@ -69,6 +69,19 @@ const translations = await localisr
 A language your project does not have falls back to its default language, so a
 missing locale answers with copy rather than with an error.
 
+### Pointing at another server
+
+The client talks to the hosted API unless told otherwise. A third argument
+points it at a local or staging instance, which is what you want while
+testing against your own stack:
+
+```js
+const localisr = new LocalisrClient(authToken, projectToken, 'http://localhost:8002/v1/');
+```
+
+The trailing slash is optional. `DEFAULT_SERVER_URL` is exported if you need
+to fall back to it conditionally.
+
 ## Keys
 
 A key is one piece of copy, under a label your code asks for. Its type decides
@@ -252,6 +265,45 @@ them at once, and no record can quietly drift out of shape.
 
 A field holds text unless the structure makes it a `list`, in which case it
 holds that field's own items by name — the one place a nested object turns up.
+
+### Finding a type's handle
+
+The objects endpoints address a type by its **handle**, which is derived from
+the structure's label rather than typed — a shape labelled "Services" answers
+to `services`, not `service`. So start here when a call comes back
+`type not found`:
+
+```js
+const structures = await localisr.structures().getAll();
+
+// [
+//   {
+//     name: 'blogArticle',
+//     label: 'Blog article',
+//     uuid: 'structure_…',
+//     fields: [ { name: 'title', kind: 'string', is_required: true, … }, … ]
+//   }
+// ]
+```
+
+Or check one directly:
+
+```js
+const shape = await localisr.structures().getOne('service');
+
+if (shape === null) {
+    // this project has no type answering to 'service'
+}
+```
+
+`null` rather than a throw: a handle that resolves to nothing and a type with
+no records yet both answer `type not found` on the objects endpoints, and this
+is what tells them apart.
+
+Structures are not language scoped, so `setLanguage()` makes no difference to
+either call. They are also **read-only here** — see
+[Creating a record](#creating-a-record) for why creating and changing a shape
+stays in the app.
 
 ### Reading a page of a type
 
@@ -467,8 +519,16 @@ in `error.response.data.error`.
 - `isTranslationItems()`'s docs now say what it actually does: it tells a map
   from text, not a list key from an object key. Inside `getAll()` the two are
   the only shapes, so nothing there changes.
+- **A `structures()` service** — `getAll()` and `getOne()`, read-only — so a
+  client can find out what a type is called and what it holds before writing
+  to it. A handle that resolves to nothing used to be indistinguishable from
+  a type with no records yet.
+- **The server URL is configurable.** `new LocalisrClient(auth, project, url)`
+  takes a third argument, so the client can be pointed at a local or staging
+  instance. It was hardcoded to the hosted API with no way around it, which
+  made testing against your own backend impossible.
 - New types: `TranslationFields`, `StructureField`, `StructureFieldKind`,
-  `ObjectRecords`, `ObjectsResponse`.
+  `ObjectRecords`, `ObjectsResponse`; `DEFAULT_SERVER_URL` is exported.
 
 ### 1.1.0
 

@@ -57,6 +57,21 @@ export interface StructureField {
   position: number
 }
 
+/**
+ * A reusable shape for `object` keys - "Blog article", "Service".
+ *
+ * `name` is the handle the objects endpoints address the type by. It is
+ * derived from the label rather than typed, so a shape labelled "Services"
+ * answers to `services` and not to `service`.
+ */
+export interface Structure {
+  name: string
+  label: string
+  uuid: string
+  extra_info: string | null
+  fields: StructureField[]
+}
+
 /** The records of one type, under the handle each was asked for. */
 export type ObjectRecords = Record<string, TranslationFields>
 

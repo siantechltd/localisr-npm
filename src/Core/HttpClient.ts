@@ -1,14 +1,25 @@
 import axios, { AxiosResponse} from 'axios'
 
 
+/** Where the client talks unless it is told otherwise. */
+export const DEFAULT_SERVER_URL = 'https://api.localisr.com/v1/'
+
 export class HttpClient {
-  serverUrl:string = 'https://api.localisr.com/v1/'
+  serverUrl: string
   authorizationToken: string
   projectToken: string
 
-  constructor (authorizationToken: string, projectToken: string) {
+  constructor (
+    authorizationToken: string,
+    projectToken: string,
+    serverUrl: string = DEFAULT_SERVER_URL
+  ) {
     this.authorizationToken = authorizationToken
     this.projectToken = projectToken
+
+    // Every call appends a path to this, so the trailing slash is settled here
+    // rather than left to whoever passed the url in.
+    this.serverUrl = serverUrl.endsWith('/') ? serverUrl : serverUrl + '/'
   }
 
   generateHeaders () {
