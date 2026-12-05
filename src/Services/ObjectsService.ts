@@ -39,6 +39,12 @@ export class ObjectsService extends AbstractService {
    * One request rather than one per record: the same work server-side, a
    * single round trip, and one call against your rate limit instead of five.
    *
+   * Sent as a POST, because the handles belong in a body: fifty of them at
+   * uuid length overrun a query string on some gateways, and a handle with a
+   * comma in it - an external reference from your own CMS might have one -
+   * cannot survive `?records=a,b,c`. The endpoint still answers GET, and
+   * neither is cached by uri, so nothing is lost by the verb.
+   *
    * @param records each record's slug, uuid or external reference
    */
   async getMany (type: string, records: string[]): Promise<ObjectsResponse> {
@@ -55,7 +61,7 @@ export class ObjectsService extends AbstractService {
 
     const path = `objects/translations/${type}/` + this.language
 
-    const response = await super.request('GET', path, { records: records.join(',') })
+    const response = await super.request('POST', path, { records })
 
     return response.data
   }

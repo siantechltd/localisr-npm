@@ -271,6 +271,13 @@ const {translations, missing, untranslated} = await localisr
     .getMany('blogArticle', ['cms-184', 'cms-185', 'cms-186']);
 ```
 
+Sent as a `POST`, with the handles as a JSON array. They belong in a body
+once there are a few: fifty at uuid length overrun a query string on some
+gateways, and a handle containing a comma — an external reference from your
+own CMS might — cannot survive `?records=a,b,c`. The endpoint answers `GET`
+with `?records=` too, and neither form is cached by URL, so the verb costs
+nothing either way.
+
 This is the one to reach for when your own backend already knows which records
 it wants — the latest three, the five most read, one reader's favourites.
 Those sets differ on every request while their members overlap heavily, and
@@ -446,7 +453,9 @@ in `error.response.data.error`.
 - **Object keys.** A new `objects()` service — `getAll()`, `getMany()` and
   `getOne()` — for records of a shape: blog articles, services, anything with
   named fields. `getMany()` takes a set of handles in one request, which is
-  what a backend asking for "the latest three" wants.
+  what a backend asking for "the latest three" wants, and sends them as a
+  `POST` body so a long set and a handle containing a comma both survive the
+  trip. Every object endpoint answers `GET` and `POST` alike.
 - **`setStructure()` on the `Key` model**, so an object key can be created
   with the shape it takes its fields from. Structures themselves are defined
   in the app.
