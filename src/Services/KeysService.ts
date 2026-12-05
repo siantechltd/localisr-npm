@@ -1,6 +1,6 @@
 import { AbstractService } from './AbstractService.js'
 import { Key } from '../Models/Key.js'
-import { isTranslationItems, KeyTranslations, TranslationItems } from '../Types/index.js'
+import { isTranslationItems, KeyTranslations, TranslationFields, TranslationItems } from '../Types/index.js'
 
 export class KeysServices extends AbstractService {
   /**
@@ -66,7 +66,8 @@ export class KeysServices extends AbstractService {
    * Creates a key.
    *
    * A `list` key can be given its item names here, or left empty and have
-   * them created by the first translation that mentions them.
+   * them created by the first translation that mentions them. An `object` key
+   * needs the structure it takes its fields from, which has to exist already.
    */
   async createOne (key: Key) {
     const path = 'keys'
@@ -75,7 +76,8 @@ export class KeysServices extends AbstractService {
       label: key.getLabel(),
       info: key.getInfo(),
       type: key.getType(),
-      items: key.getItems()
+      items: key.getItems(),
+      structure: key.getStructure()
     }
 
     const response = await super.request('POST', path, params)
@@ -86,16 +88,21 @@ export class KeysServices extends AbstractService {
   /**
    * Writes one key's translation in the current language.
    *
-   * Pass a string for a key that holds text, or the items by name for a `list`
-   * key. An item map is merged over what the key already holds: an item it
-   * does not mention keeps its name and every language's value, so correcting
-   * one item cannot empty the rest of the list for everyone. Renaming and
-   * removing items is done in the Localisr app, which knows what each name
-   * used to be and can carry the other languages across with it.
+   * Pass a string for a key that holds text, the items by name for a `list`
+   * key, or the fields by name for an `object` key. Either map is merged over
+   * what the key already holds: an item or field it does not mention keeps
+   * what it had, so correcting one of them cannot empty the rest for
+   * everyone. A field sent empty is cleared, which is how one is emptied on
+   * purpose.
+   *
+   * Renaming and removing items is done in the Localisr app, which knows what
+   * each name used to be and can carry the other languages across with it. An
+   * object key's field names are not writable here at all: they belong to its
+   * structure, which every record of that type shares.
    *
    * @param key the key's slug or uuid
    */
-  async saveTranslation (key: string, translation: string | TranslationItems) {
+  async saveTranslation (key: string, translation: string | TranslationItems | TranslationFields) {
     return await this.writeTranslation('POST', key, translation)
   }
 
@@ -104,11 +111,11 @@ export class KeysServices extends AbstractService {
    *
    * @param key the key's slug or uuid
    */
-  async updateTranslation (key: string, translation: string | TranslationItems) {
+  async updateTranslation (key: string, translation: string | TranslationItems | TranslationFields) {
     return await this.writeTranslation('PATCH', key, translation)
   }
 
-  private async writeTranslation (method: string, key: string, translation: string | TranslationItems) {
+  private async writeTranslation (method: string, key: string, translation: string | TranslationItems | TranslationFields) {
     const path = 'keys/translations/' + this.language + `/${key}`
 
     const response = await super.request(method, path, { translation })

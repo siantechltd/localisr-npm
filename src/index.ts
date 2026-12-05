@@ -14,5 +14,10 @@ export type {
   KeyType,
   KeyTranslations,
   KeyValue,
+  ObjectRecords,
+  ObjectsResponse,
+  StructureField,
+  StructureFieldKind,
+  TranslationFields,
   TranslationItems
 } from './Types/index.js'
